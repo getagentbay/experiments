@@ -43,7 +43,7 @@
 The daily scan + cart-load drives your **real, signed-in Chrome** (the OpenClaw browser) through the OpenClaw Chrome extension. It has a visible window (**not headless**), but only ever uses CDP-level actions (navigate / snapshot / evaluate / ref-click), so it **never steals window focus or switches macOS Spaces**. The basket persists in your signed-in retailer account. Any retailer is fine (not Amazon-only). When a gift is chosen:
 1. Add it to the basket via the shared Chrome tab (cart persists in the signed-in account).
 2. Send ONE combined message on BOTH channels — OpenClaw web (this session) AND WhatsApp — with the pick + "it's in your OpenClaw Chrome basket, head over and check out."
-3. When you're ready, he goes to the OpenClaw Chrome window (parked in Desktop 3), reviews, and pays. **I never click the final Buy/Pay and never enter payment info.**
+3. When you're ready, go to the OpenClaw Chrome window, review, and pay. **The agent never clicks the final Buy/Pay and never enters payment info.**
 
 One touchpoint per birthday: pick + cart done before pinging. Adding to cart spends no money and is reversible, so it's safe pre-approval.
 
@@ -57,12 +57,12 @@ A "checkout <name>" / "load <name>" reply can land in ANY session (webchat or th
 ### Browser: Your signed-in OpenClaw Chrome (extension profile `chrome`)
 The flow drives your **real signed-in Chrome** via the OpenClaw extension profile `chrome`: `openclaw browser --browser-profile chrome <cmd>`. **No headless, no start/stop.** Use only CDP-level actions (navigate / snapshot / evaluate / ref-click) so it never steals focus or switches macOS Spaces — NEVER `click-coords` or `focus`.
 
-Why this model: signed-in = **every retailer works** (John Lewis's headless block is irrelevant on a real headed session) and checkout is one click (already logged in). You keep the OpenClaw Chrome open with a shared tab, parked in Desktop 3.
+Why this model: signed-in = **every retailer works** (John Lewis's headless block is irrelevant on a real headed session) and checkout is one click (already logged in). Keep the OpenClaw Chrome open with a shared tab.
 
 - **Load:** navigate the shared tab to the product, add to basket → `status=basket_loaded` + `cartUrl`. Basket persists in your account.
 - **Self-bootstrap the tab first.** If `openclaw browser --browser-profile chrome tabs` shows none, open your own with `openclaw browser --browser-profile chrome open about:blank --label bday`. As long as the OpenClaw Chrome is open with the OpenClaw extension, that tab auto-joins the OpenClaw tab group and is fully drivable — **no manual step needed.**
 - **Only if that `open` errors** (Chrome fully closed / extension gone) can you not load: `status=needs_headed_load` + `productUrl`, and give you the exact share instruction: *"In your OpenClaw Chrome, click the OpenClaw extension icon in the toolbar on any tab to share it (joins the OpenClaw tab group), then reply `load <name>`."*
 
-**Default handoff message** (basket_loaded): the item is ALREADY in your signed-in OpenClaw basket, so just tell him to *head to his OpenClaw Chrome (Desktop 3) and check out* — don't imply I need to open a browser or add a card. The `checkout <name>` command is OPTIONAL, only for when the shared tab has navigated away and he wants me to re-surface the cart: `txn.mjs get <name>` → navigate the shared `chrome` tab to `cartUrl`. For `needs_headed_load`: navigate `productUrl` then add to basket. **HARD RULE: never click the final Buy/Pay** (his account may be 1-click). After purchase: `set-status <id> checked_out`.
+**Default handoff message** (basket_loaded): the item is ALREADY in your signed-in OpenClaw basket, so just tell the user to *head to their OpenClaw Chrome and check out* — don't imply the agent needs to open a browser or add a card. The `checkout <name>` command is OPTIONAL, only for when the shared tab has navigated away and the cart needs re-surfacing: `txn.mjs get <name>` → navigate the shared `chrome` tab to `cartUrl`. For `needs_headed_load`: navigate `productUrl` then add to basket. **HARD RULE: never click the final Buy/Pay** (the account may be 1-click). After purchase: `set-status <id> checked_out`.
 
-> Note: the loaded basket lives in **your own signed-in Chrome** (the OpenClaw browser), so checkout is one click — he's already logged into the retailer. The handoff is simply him switching to that already-open window (Desktop 3); the `checkout <name>` command is only needed if the shared tab has navigated away and he wants me to re-open the cart.
+> Note: the loaded basket lives in **your own signed-in Chrome** (the OpenClaw browser), so checkout is one click — already logged into the retailer. The handoff is simply switching to that already-open window; the `checkout <name>` command is only needed if the shared tab has navigated away and the cart needs re-opening.

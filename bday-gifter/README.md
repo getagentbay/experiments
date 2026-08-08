@@ -24,7 +24,7 @@ me on OpenClaw web + WhatsApp.
    doubt, ask** — never guess on ambiguous names.
 5. **Pick a gift** — Choose a present that fits `config/gift-criteria.md` (budget, age,
    educational/creative, retailer variety).
-6. **Load the basket** — Add it to the basket in my signed-in "Shopsta" Chrome (see
+6. **Load the basket** — Add it to the basket in your signed-in Chrome (see
    [Browser model](#browser-model)). Record the transaction to the state store.
 7. **Notify** — One combined message on **both** channels (OpenClaw web + WhatsApp) with the
    pick, price, delivery ETA, reason, and a checkout nudge.
@@ -35,7 +35,7 @@ me on OpenClaw web + WhatsApp.
 
 ## Browser model
 
-The agent drives my **real, signed-in Chrome** (the "Shopsta" browser) through the
+The agent drives your **real, signed-in Chrome** (the OpenClaw browser) through the
 [OpenClaw Chrome extension](https://docs.openclaw.ai/tools/chrome-extension), profile
 `chrome`:
 
@@ -45,22 +45,22 @@ openclaw browser --browser-profile chrome <cmd>
 
 - **Has a window, but never steals focus.** It only uses CDP-level actions (navigate /
   snapshot / evaluate / ref-click) — never `click-coords` or `focus` — so it won't grab the
-  cursor or switch macOS Spaces while I'm working. (It is **not** headless.)
+  cursor or switch macOS Spaces while you're working. (It is **not** headless.)
 - **Signed-in = every retailer works.** Because it's a real logged-in session, sites that
   block bots/headless (e.g. John Lewis) work fine, and checkout is one click.
-- **The basket persists in my retailer account**, so the handoff is just me switching to the
-  Shopsta Chrome window (parked in Desktop 3) and paying.
+- **The basket persists in your retailer account**, so the handoff is just switching to the
+  OpenClaw Chrome window and paying.
 
 ### Sharing a tab (usually automatic)
 
-The agent can only see/drive tabs inside the **OpenClaw tab group**. As long as the Shopsta
+The agent can only see/drive tabs inside the **OpenClaw tab group**. As long as the OpenClaw
 Chrome is open with the extension installed, the agent **self-bootstraps a tab** — if none is
 shared it runs `... open about:blank --label bday`, which auto-joins the group. **No manual
 step needed** in normal use.
 
 The only time the agent can't act is when Chrome is **fully closed**. Then it asks:
 
-> *"In your Shopsta Chrome, click the OpenClaw extension icon in the toolbar on any tab to
+> *"In your OpenClaw Chrome, click the OpenClaw extension icon in the toolbar on any tab to
 > share it (it joins the OpenClaw tab group), then reply `load <name>`."*
 
 ---
