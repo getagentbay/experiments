@@ -14,9 +14,10 @@
 //   node txn.mjs set-status <id> <status>  # basket_loaded | needs_headed_load | checked_out | cleared | failed
 //
 // Statuses:
-//   basket_loaded     = loaded silently (headless); cart ready — checkout = flip headed on cartUrl
-//   needs_headed_load = retailer blocks headless; product chosen but NOT yet in a basket —
-//                       checkout = flip headed on productUrl, add to cart, then pay
+//   basket_loaded     = added to the basket in the signed-in Chrome; cart ready —
+//                       checkout = re-open cartUrl in that browser for the owner to pay
+//   needs_headed_load = product chosen but Chrome/tab was unavailable, so NOT yet in a basket —
+//                       load = open productUrl and add to cart; then the owner pays
 //   node txn.mjs all                       # dump full file
 
 import fs from 'node:fs';
