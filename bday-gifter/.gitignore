@@ -1,0 +1,19 @@
+# Secrets
+.env
+*.ics
+
+# Personal data — real files stay local; commit only the *.example / *-TEMPLATE versions.
+# Kids' names / DOBs
+config/kids.md
+
+# Per-child friends lists (keep the template)
+config/friends-*.md
+!config/friends-TEMPLATE.md
+
+# Live transaction state (keep the blank example)
+state/pending-gifts.json
+!state/pending-gifts.example.json
+
+# Prose audit log (keep the blank example)
+log/gifts-log.md
+!log/gifts-log.example.md
