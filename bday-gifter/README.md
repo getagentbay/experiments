@@ -112,18 +112,36 @@ Full rules in `config/gift-criteria.md`. Highlights:
 Everything private lives in `.env` (gitignored) and the real `config/friends-*.md` /
 `config/kids.md`. Templates are committable.
 
+> 🤖 **Don't want to do this by hand? Just ask.** Every step tagged 🤖 below is something you
+> can hand to your OpenClaw agent in plain English — no CLI, no config editing. Just say what
+> you want and it'll wire it up (and ask you for the bits only you have, like your calendar
+> URL). The manual instructions are here for when you'd rather do it yourself or check its work.
+
 1. **Install & pair OpenClaw** with the Chrome extension, and create a browser profile named
    `chrome` bound to the browser you'll shop in. See
    [OpenClaw Chrome extension docs](https://docs.openclaw.ai/tools/chrome-extension).
+   > 🤖 *e.g. “pair my Chrome extension and set up a browser profile called `chrome`” — I'll
+   > walk you through the parts that need your click.*
 2. `cp .env.example .env` and fill in your calendar's **Secret iCal URL**
    (Google Calendar → Settings and sharing → Integrate calendar → *Secret address in iCal
    format*). Set your notification target(s) — currently the WhatsApp number lives inline in
    the cron job's prompt (search for the `target=` value); swap it for yours.
+   > 🤖 *e.g. “here's my secret iCal URL and my WhatsApp number — set them up” — I'll create
+   > `.env` and drop the number into the cron for you.*
 3. Fill in `config/kids.md` and one `config/friends-<kid>.md` per child (copy
    `config/friends-TEMPLATE.md`). Set your rules in `config/gift-criteria.md`.
+   > 🤖 *e.g. “my kids are Alba (4 Apr 2021) and Sam (3 Dec 2022); here are their friends” —
+   > I'll fill the config files in the right format.*
 4. Test the scan: `node scan.mjs --days 10 --json`.
-5. Create the daily cron (08:00 local) that runs the scan + load + notify flow. Keep it bound
-   to its own session — **not** your main session — so it stays isolated.
+   > 🤖 *e.g. “run the birthday scan and show me what's coming up”.*
+5. Create the daily cron (08:00 local) that runs the scan + load + notify flow. Run it in an
+   **isolated** session (`sessionTarget: isolated`) — **not** your main/dashboard session (see
+   Scheduling notes for why). An isolated run has no chat to reply into, so it must deliver
+   results explicitly: `sessions_send` to your dashboard session (web) + the `message` tool to
+   WhatsApp.
+   > 🤖 *e.g. “create the daily birthday cron at 8am, run it isolated, and ping my WhatsApp” —
+   > I'll create the whole job (schedule, delivery, failure alert) for you. This is the easiest
+   > one to just delegate.*
 
 > **Privacy:** `config/friends-*.md` and `config/kids.md` contain children's names/DOBs.
 > Decide before publishing whether to ship only templates and gitignore the real ones.
@@ -156,12 +174,21 @@ bday-gifter/
 
 - The cron runs **inside the OpenClaw Gateway**, which runs on the laptop. It's scheduled for
   **08:00** local.
-- If the laptop is asleep/off at 08:00, this job (being bound to a persistent session, not an
-  isolated one) **replays the missed run when the Gateway comes back up** on wake — so opening
-  the laptop later in the morning still triggers that day's scan. The only true dead zone is
-  while the laptop is fully off, which is fine since 08:00 is normally an awake slot.
-- The scan is **silent when there's nothing to report** (replies `NO_REPLY`), so an early slot
-  is safe.
+- **Run it isolated, not session-bound.** Originally the job was bound to a persistent session
+  (the dashboard). That turned out fragile: the scheduled agent-turn contended with that
+  session and died mid-run with `AbortError: agent run aborted` — twice over one weekend —
+  which left the job silently disabled and skipping days. Switching to `sessionTarget:
+  isolated` (a fresh ephemeral session per run) removes the contention.
+- **Isolated ⇒ deliver explicitly.** An isolated run has no chat to reply into, so the payload
+  pushes its summary out itself: `sessions_send` → dashboard session (web) and the `message`
+  tool → WhatsApp. (Never use `sessions_send` for WhatsApp.)
+- **Fail loud.** A `failureAlert` (mode `announce`, WhatsApp target, `after: 1`) now fires on
+  the first errored run — so a silent death can't swallow a day again.
+- If the laptop is asleep/off at 08:00, the Gateway replays the missed cron when it next wakes,
+  so opening the laptop later still triggers that day's scan. (Worth re-verifying under the
+  isolated target; the only true dead zone is while the laptop is fully off.)
+- The scan is **silent when there's nothing to report** (sends nothing on either channel), so
+  an early slot is safe.
 
 ---
 
