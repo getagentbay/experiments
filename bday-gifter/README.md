@@ -130,8 +130,8 @@ Everything private lives in `.env` (gitignored) and the real `config/friends-*.m
    > `.env` and drop the number into the cron for you.*
 3. Fill in `config/kids.md` and one `config/friends-<kid>.md` per child (copy
    `config/friends-TEMPLATE.md`). Set your rules in `config/gift-criteria.md`.
-   > 🤖 *e.g. “my kids are <Child A> (born 12 May 2020) and <Child B> (born 8 Sep 2022); here are their friends” —
-   > I'll fill the config files in the right format.*
+   > 🤖 *e.g. “my kids are <Child A> (born 12 May 2020) and <Child B> (born 8 Sep 2022); here
+   > are their friends…” — I'll fill the config files in the right format.*
 4. Test the scan: `node scan.mjs --days 10 --json`.
    > 🤖 *e.g. “run the birthday scan and show me what's coming up”.*
 5. Create the daily cron (08:00 local) that runs the scan + load + notify flow. Run it in an
