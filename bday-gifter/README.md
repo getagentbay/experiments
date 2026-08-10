@@ -122,8 +122,11 @@ Everything private lives in `.env` (gitignored) and the real `config/friends-*.m
 3. Fill in `config/kids.md` and one `config/friends-<kid>.md` per child (copy
    `config/friends-TEMPLATE.md`). Set your rules in `config/gift-criteria.md`.
 4. Test the scan: `node scan.mjs --days 10 --json`.
-5. Create the daily cron (08:00 local) that runs the scan + load + notify flow. Keep it bound
-   to its own session — **not** your main session — so it stays isolated.
+5. Create the daily cron (08:00 local) that runs the scan + load + notify flow. Run it in an
+   **isolated** session (`sessionTarget: isolated`) — **not** your main/dashboard session (see
+   Scheduling notes for why). An isolated run has no chat to reply into, so it must deliver
+   results explicitly: `sessions_send` to your dashboard session (web) + the `message` tool to
+   WhatsApp.
 
 > **Privacy:** `config/friends-*.md` and `config/kids.md` contain children's names/DOBs.
 > Decide before publishing whether to ship only templates and gitignore the real ones.
@@ -156,12 +159,21 @@ bday-gifter/
 
 - The cron runs **inside the OpenClaw Gateway**, which runs on the laptop. It's scheduled for
   **08:00** local.
-- If the laptop is asleep/off at 08:00, this job (being bound to a persistent session, not an
-  isolated one) **replays the missed run when the Gateway comes back up** on wake — so opening
-  the laptop later in the morning still triggers that day's scan. The only true dead zone is
-  while the laptop is fully off, which is fine since 08:00 is normally an awake slot.
-- The scan is **silent when there's nothing to report** (replies `NO_REPLY`), so an early slot
-  is safe.
+- **Run it isolated, not session-bound.** Originally the job was bound to a persistent session
+  (the dashboard). That turned out fragile: the scheduled agent-turn contended with that
+  session and died mid-run with `AbortError: agent run aborted` — twice over one weekend —
+  which left the job silently disabled and skipping days. Switching to `sessionTarget:
+  isolated` (a fresh ephemeral session per run) removes the contention.
+- **Isolated ⇒ deliver explicitly.** An isolated run has no chat to reply into, so the payload
+  pushes its summary out itself: `sessions_send` → dashboard session (web) and the `message`
+  tool → WhatsApp. (Never use `sessions_send` for WhatsApp.)
+- **Fail loud.** A `failureAlert` (mode `announce`, WhatsApp target, `after: 1`) now fires on
+  the first errored run — so a silent death can't swallow a day again.
+- If the laptop is asleep/off at 08:00, the Gateway replays the missed cron when it next wakes,
+  so opening the laptop later still triggers that day's scan. (Worth re-verifying under the
+  isolated target; the only true dead zone is while the laptop is fully off.)
+- The scan is **silent when there's nothing to report** (sends nothing on either channel), so
+  an early slot is safe.
 
 ---
 
